@@ -1,13 +1,9 @@
 export default {
   // Disable server-side rendering: https://go.nuxtjs.dev/ssr-mode
   ssr: false,
-  env: {
-    //tokken: '8573828dc23cf2577982f245bedd5c8ad33e935fc34cff5ec46d40c2d105522b6dbe04a936b377c7c88ae1640e1017e729bb124a0915893fcfba194d7fc26afa7f6b876256aa2f3a6ca1f1d9208cce753007f88c53c745997583089798f4cd0a7eb90ac5283d8c5ba042d1f1389f35fc7cfc28bbfba689e4a32ca3ee7f81428e',
-    //apiUrl: 'http://localhost:1341'
-
-    //local
-    tokken: '6ae960b6bb280bbc0e47dad633e596ce93b69fc6161c73e9acfc9243f6aee0e9b47690a10c0ffb45bb90ae061aa035c85e8abf2a22209cd9ef5d3aa0bad86d1e34ce2e6d85b82f22c786582c7d01bdae858f84e71f5b97101f393d4bd22d9844436c871e81b5c5088efa40a3d16d1c0e2c8297bc7d696077c1002d9ae7b748e1',
-    apiUrl: 'http://kristex.asuscomm.com:1342'
+  env: {    //local
+    tokken: process.env.STRAPI_API_TOKEN,
+    apiUrl: process.env.API_URL
   },
   // Global page headers: https://go.nuxtjs.dev/config-head
   head: {
