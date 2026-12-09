@@ -1,10 +1,12 @@
-# my
+# Frontend (Nuxt)
+
+Use Node.js 16. Copy `.env.example` to `.env` if it does not already exist, then set `API_URL` to the browser-accessible backend URL and `STRAPI_API_TOKEN` to a read-only token created in Strapi's admin panel. Nuxt loads `.env` for development and builds. The token is included in the browser bundle, so do not use a privileged token.
 
 ## Build Setup
 
 ```bash
 # install dependencies
-$ npm install
+$ npm ci --legacy-peer-deps
 
 # serve with hot reload at localhost:3000
 $ npm run dev
