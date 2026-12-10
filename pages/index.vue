@@ -1333,6 +1333,7 @@ export default {
             height: 100%;
             width: 100%;
             object-fit: cover;
+            object-position: center top;
             position: absolute;
             top: 0;
             left: 0;
