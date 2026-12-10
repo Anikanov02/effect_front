@@ -224,7 +224,7 @@
           </template>
         </div>
         <div class="nav nav-right">
-              <button class="next material-symbols-outlined"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="35" viewBox="0 0 20 35" fill="none">
+              <button class="next hide material-symbols-outlined"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="35" viewBox="0 0 20 35" fill="none">
               <path d="M2 33L17.2586 18.2182C17.6642 17.8253 17.6642 17.1747 17.2586 16.7818L2 2" stroke="#A62585" stroke-width="4" stroke-linecap="round"/>
             </svg></button>
         </div>
@@ -504,7 +504,8 @@ export default {
   watch: {
     members() { this.refreshMemberCarousel('team') },
     supervis() { this.refreshMemberCarousel('supervis') },
-    childrenSupervis() { this.refreshMemberCarousel('supervis-children') }
+    childrenSupervis() { this.refreshMemberCarousel('supervis-children') },
+    projectTypes() { this.refreshProgramsCarousel() }
   },
   head() {
     const i18nSeo = this.$nuxtI18nSeo();
@@ -852,69 +853,53 @@ export default {
         window.removeEventListener('resize', resize)
       }
     },
-    setCarousel(carouselName){
-      carouselName = '#' + carouselName;
-      const prev = document.querySelector(carouselName + ' .prev');
-      const next = document.querySelector(carouselName + ' .next');
-      const track = document.querySelector(carouselName + ' .track');
-      let carouselWidth = document.querySelector(carouselName + ' .carousel-inner').offsetWidth;
-      
-      const card = document.querySelectorAll(carouselName + " .card-container")
-      let cardWidth = card[0].offsetWidth;
-      
-      
-      let cardCount = 3
-      if(window.innerWidth < 1100 && window.innerWidth > 830 ){
-        cardCount = 2 
+    refreshProgramsCarousel() {
+      if (!this.memberCarouselsMounted) return
+      this.$nextTick(() => {
+        if (this.memberCarouselsMounted) this.setCarousel('projects')
+      })
+    },
+    setCarousel(carouselName) {
+      if (this.memberCarouselCleanups[carouselName]) {
+        this.memberCarouselCleanups[carouselName]()
+        delete this.memberCarouselCleanups[carouselName]
       }
-      else if(window.innerWidth < 830){
-        cardCount = 1
+      const root = document.getElementById(carouselName)
+      if (!root) return
+      const prev = root.querySelector('.prev')
+      const next = root.querySelector('.next')
+      const track = root.querySelector('.track')
+      const carousel = root.querySelector('.carousel-inner')
+      const cards = root.querySelectorAll('.card-container')
+      if (!cards.length) return
+
+      let index = 0
+      let maxIndex = 0
+      let cardWidth = 0
+      const display = () => {
+        track.style.transform = `translateX(-${index * (cardWidth + 20)}px)`
+        prev.classList.toggle('show', index > 0)
+        next.classList.toggle('hide', index >= maxIndex)
       }
-      
-      card.forEach(element => {
-        element.style.width = `${(carouselWidth - ((cardCount - 1) * 20)) / cardCount}px`
-      });
-      cardWidth = document.querySelector(carouselName + ' .card-container').offsetWidth;
-
-      window.addEventListener('resize', () => {
-        cardCount = 3
-        if(window.innerWidth < 1100 && window.innerWidth > 830 ){
-          cardCount = 2 
-        }
-        else if(window.innerWidth < 830){
-          cardCount = 1
-        }
-        carouselWidth = document.querySelector(carouselName + ' .carousel-inner').offsetWidth;
-        card.forEach(element => {
-          element.style.width = `${(carouselWidth - ((cardCount - 1) * 20)) / cardCount}px`
-        });
-        cardWidth = document.querySelector(carouselName + ' .card-container').offsetWidth;
-      })
-
-      let index = 0;
-
-      next.addEventListener('click', () => {
-        index++;
-        prev.classList.add('show');
-        track.style.transform = `translateX(-${index * (cardWidth + 20)}px)`;
-
-        if(track.offsetWidth - (index * cardWidth) <= Math.ceil(carouselWidth + cardWidth/2)){
-          next.classList.add("hide")
-        }
-      })
-
-      prev.addEventListener('click', () => {
-        index--;
-        if(index == 0){
-          prev.classList.remove('show');
-        }
-        next.classList.remove('hide');
-        track.style.transform = `translateX(-${index * (cardWidth +  20)}px)`;
-
-        if(track.offsetWidth - (index * cardWidth) <= Math.ceil(carouselWidth + cardWidth/2) ){
-          next.classList.add("hide")
-        }
-      })
+      const resize = () => {
+        const visible = window.innerWidth < 830 ? 1 : window.innerWidth < 1100 ? 2 : 3
+        cardWidth = (carousel.offsetWidth - (visible - 1) * 20) / visible
+        cards.forEach(card => { card.style.width = `${cardWidth}px` })
+        maxIndex = Math.max(0, cards.length - visible)
+        index = Math.min(index, maxIndex)
+        display()
+      }
+      const goPrevious = () => { if (index > 0) { index--; display() } }
+      const goNext = () => { if (index < maxIndex) { index++; display() } }
+      prev.addEventListener('click', goPrevious)
+      next.addEventListener('click', goNext)
+      resize()
+      window.addEventListener('resize', resize)
+      this.memberCarouselCleanups[carouselName] = () => {
+        prev.removeEventListener('click', goPrevious)
+        next.removeEventListener('click', goNext)
+        window.removeEventListener('resize', resize)
+      }
     },
     setPartnersCarousel(){
       let carouselName = '#partners';
@@ -1257,6 +1242,7 @@ export default {
     this.refreshMemberCarousel('team')
     this.refreshMemberCarousel('supervis')
     this.refreshMemberCarousel('supervis-children')
+    this.refreshProgramsCarousel()
     this.getYoutubeVideos();
     this.getInstagram();
     //this.getNews();
@@ -1298,7 +1284,6 @@ export default {
       }
       catch { }
       
-      if (this.projectTypes.length) this.setCarousel('projects');
       if (this.partners.length) this.setPartnersCarousel();
 
  
@@ -1784,14 +1769,18 @@ export default {
       margin: 32px auto 0px;
       min-height: 200px;
       .carousel-inner{
+        flex: 1 1 0;
+        min-width: 0;
         overflow: hidden;
         .track{
-          display: inline-flex;
+          display: flex;
+          width: 100%;
           transition: transform .6s;
           gap: 20px;
 
           .card-container{
             flex-shrink: 0;
+            width: calc((100% - 40px) / 3);
             height: 430px;
             box-sizing: border-box;
 
@@ -2644,6 +2633,15 @@ export default {
 @media screen and (max-width: 1099px) {
   #homePage .teams .carousel-container .carousel-inner .track .card-container {
     width: 50%;
+  }
+  #homePage .projects .carousel-container .carousel-inner .track .card-container {
+    width: calc((100% - 20px) / 2);
+  }
+}
+
+@media screen and (max-width: 829px) {
+  #homePage .projects .carousel-container .carousel-inner .track .card-container {
+    width: 100%;
   }
 }
 
