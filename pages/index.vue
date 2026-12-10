@@ -2296,6 +2296,11 @@ export default {
         position: relative;
         height: 100%;
 
+        > a {
+          display: block;
+          width: 100%;
+          height: 100%;
+        }
 
 
         .logo {
@@ -2315,6 +2320,7 @@ export default {
 
         img {
           display: block;
+          width: 100%;
           height: 100%;
           max-width: 100%;
           object-fit: cover;
