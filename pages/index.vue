@@ -77,12 +77,12 @@
               </div>
             </div>
             <div class="nav nav-right">
-              <button class="next material-symbols-outlined"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="35" viewBox="0 0 20 35" fill="none">
+              <button class="next hide material-symbols-outlined"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="35" viewBox="0 0 20 35" fill="none">
               <path d="M2 33L17.2586 18.2182C17.6642 17.8253 17.6642 17.1747 17.2586 16.7818L2 2" stroke="#A62585" stroke-width="4" stroke-linecap="round"/>
             </svg></button>
             </div>
           </div>
-          <div class="page-slider">
+          <div class="page-slider" style="display: none">
             <div class="page-slider-inner">
               <span class="value min-value">01</span>
               <div class="slider">
@@ -90,7 +90,7 @@
                   <div class="slider-front"></div>
                 </div>
               </div>
-              <span class="value max-value">02  </span>
+              <span class="value max-value">01</span>
             </div>
           </div>
         
@@ -128,12 +128,12 @@
               </div>
             </div>
             <div class="nav nav-right">
-              <button class="next material-symbols-outlined"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="35" viewBox="0 0 20 35" fill="none">
+              <button class="next hide material-symbols-outlined"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="35" viewBox="0 0 20 35" fill="none">
               <path d="M2 33L17.2586 18.2182C17.6642 17.8253 17.6642 17.1747 17.2586 16.7818L2 2" stroke="#A62585" stroke-width="4" stroke-linecap="round"/>
             </svg></button>
             </div>
           </div>
-          <div class="page-slider">
+          <div class="page-slider" style="display: none">
             <div class="page-slider-inner">
               <span class="value min-value">01</span>
               <div class="slider">
@@ -141,7 +141,7 @@
                   <div class="slider-front"></div>
                 </div>
               </div>
-              <span class="value max-value">02  </span>
+              <span class="value max-value">01</span>
             </div>
           </div>
         
@@ -179,12 +179,12 @@
               </div>
             </div>
             <div class="nav nav-right">
-              <button class="next material-symbols-outlined"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="35" viewBox="0 0 20 35" fill="none">
+              <button class="next hide material-symbols-outlined"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="35" viewBox="0 0 20 35" fill="none">
               <path d="M2 33L17.2586 18.2182C17.6642 17.8253 17.6642 17.1747 17.2586 16.7818L2 2" stroke="#A62585" stroke-width="4" stroke-linecap="round"/>
             </svg></button>
             </div>
           </div>
-          <div class="page-slider">
+          <div class="page-slider" style="display: none">
             <div class="page-slider-inner">
               <span class="value min-value">01</span>
               <div class="slider">
@@ -192,7 +192,7 @@
                   <div class="slider-front"></div>
                 </div>
               </div>
-              <span class="value max-value">02</span>
+              <span class="value max-value">01</span>
             </div>
           </div>
         
@@ -459,6 +459,8 @@ export default {
       },
       youtubeVideos: [],
       instagram: [],
+      memberCarouselCleanups: {},
+      memberCarouselsMounted: false,
     };
   },
   async fetch({ store }) {
@@ -498,6 +500,11 @@ export default {
       news: 'news/news',
       projectTypes: 'projectTypes/types'
     }),
+  },
+  watch: {
+    members() { this.refreshMemberCarousel('team') },
+    supervis() { this.refreshMemberCarousel('supervis') },
+    childrenSupervis() { this.refreshMemberCarousel('supervis-children') }
   },
   head() {
     const i18nSeo = this.$nuxtI18nSeo();
@@ -783,100 +790,67 @@ export default {
       let month = d.split('-')[1];
       return day + '.' + month;
     },
-    setMemberCarousel(carouselName){
-      carouselName = "#" + carouselName;
-      const prev = document.querySelector(carouselName + ' .prev');
-      const next = document.querySelector(carouselName + ' .next');
-      const track = document.querySelector(carouselName + ' .track');
-      const slider = document.querySelector(carouselName + ' .slider-front');
-      const maxValueText = document.querySelector(carouselName + ' .max-value')
-      let carouselWidth = document.querySelector(carouselName + ' .carousel-inner').offsetWidth;
-      let index = 0;
-
-      
-      const card = document.querySelectorAll(carouselName + " .card-container")
-      let cardWidth = card[0].offsetWidth;
-      
-      
-      let cardCount = 3
-      if(window.innerWidth < 1100){
-        cardCount = 2 
+    refreshMemberCarousel(carouselName) {
+      if (!this.memberCarouselsMounted) return
+      this.$nextTick(() => {
+        if (this.memberCarouselsMounted) this.setMemberCarousel(carouselName)
+      })
+    },
+    setMemberCarousel(carouselName) {
+      if (this.memberCarouselCleanups[carouselName]) {
+        this.memberCarouselCleanups[carouselName]()
+        delete this.memberCarouselCleanups[carouselName]
       }
-      
-      card.forEach(element => {
-        element.style.width = `${carouselWidth / cardCount}px`
-      });
-      cardWidth = document.querySelector(carouselName + ' .card-container').offsetWidth;
+      const root = document.getElementById(carouselName)
+      if (!root) return
+      const prev = root.querySelector('.prev')
+      const next = root.querySelector('.next')
+      const track = root.querySelector('.track')
+      const slider = root.querySelector('.slider-front')
+      const pagination = root.querySelector('.page-slider')
+      const currentValue = root.querySelector('.min-value')
+      const maxValue = root.querySelector('.max-value')
+      const carousel = root.querySelector('.carousel-inner')
+      const cards = root.querySelectorAll('.card-container')
+      if (!cards.length) return
 
-      window.addEventListener('resize', () => {
-        cardCount = 3;
-        if(window.innerWidth < 1100){
-          cardCount = 2;
-        }
-
-        pages = Math.ceil(card.length / cardCount);
-        maxValueText.innerHTML = `${pages<10? '0': ''}${pages}`;
-
-        track.style.transform = `translateX(0px)`;
-        slider.style.transform = `translateX(0px)`;
-        index = 0;
-        prev.classList.remove('show');
-        next.classList.add('show');
-        next.classList.remove('hide');
-
-        let sliderWidth = 100/pages;
-        slider.style.width = `${sliderWidth}%`;
-
-        carouselWidth = document.querySelector(carouselName + ' .carousel-inner').offsetWidth;
-        card.forEach(element => {
-          element.style.width = `${carouselWidth / cardCount}px`
-        });
-        cardWidth = document.querySelector(carouselName + ' .card-container').offsetWidth;
-      })
-
-      
-      let pages = Math.ceil(card.length / cardCount)
-      const sliderWidth = 100/pages
-      slider.style.width = `${sliderWidth}%`
-      let sliderPos = 0
-
-      maxValueText.innerHTML = `${pages<10? '0': ''}${pages}`;
-
-      next.addEventListener('click', () => {
-        if (window.innerWidth>=1100) {
-          index+=3;
-        }
-        else if(window.innerWidth < 1100){
-          index += 2 
-        }
-        sliderPos += 100/(pages-1);
-        prev.classList.add('show');
-        track.style.transform = `translateX(-${index * cardWidth}px)`;
-        slider.style.transform = `translateX(calc(${sliderPos}% * ${pages-1}))`;
-        if(track.offsetWidth - (index * cardWidth) <= Math.ceil(carouselWidth + cardWidth/2)){
-          next.classList.add("hide")
-        }
-      })
-
-      prev.addEventListener('click', () => {
-        
-        if (window.innerWidth>=1100) {
-          index-=3;
-        }
-        else if(window.innerWidth < 1100){
-          index -= 2 
-        }
-        sliderPos -= 100/(pages-1);
-        if(index == 0){
-          prev.classList.remove('show');
-        }
-        next.classList.remove('hide');
-        track.style.transform = `translateX(-${index * cardWidth}px)`;
-        slider.style.transform = `translateX(calc(${sliderPos}% * ${pages-1}))`;
-        if(track.offsetWidth - (index * cardWidth) <= Math.ceil(carouselWidth + cardWidth/2) ){
-          next.classList.add("hide")
-        }
-      })
+      let page = 0
+      let pages = 1
+      let cardsPerPage = 3
+      let cardWidth = 0
+      const displayPage = () => {
+        pagination.style.display = pages > 1 ? '' : 'none'
+        currentValue.textContent = String(page + 1).padStart(2, '0')
+        maxValue.textContent = String(pages).padStart(2, '0')
+        track.style.transform = `translateX(-${page * cardsPerPage * cardWidth}px)`
+        slider.style.width = `${100 / pages}%`
+        slider.style.transform = `translateX(${page * 100}%)`
+        prev.classList.toggle('show', page > 0)
+        next.classList.toggle('hide', page >= pages - 1)
+      }
+      const resize = () => {
+        cardsPerPage = window.innerWidth < 1100 ? 2 : 3
+        pages = Math.ceil(cards.length / cardsPerPage)
+        page = 0
+        cardWidth = carousel.offsetWidth / cardsPerPage
+        cards.forEach(card => { card.style.width = `${cardWidth}px` })
+        displayPage()
+      }
+      const goPrevious = () => {
+        if (page > 0) { page--; displayPage() }
+      }
+      const goNext = () => {
+        if (page < pages - 1) { page++; displayPage() }
+      }
+      prev.addEventListener('click', goPrevious)
+      next.addEventListener('click', goNext)
+      resize()
+      window.addEventListener('resize', resize)
+      this.memberCarouselCleanups[carouselName] = () => {
+        prev.removeEventListener('click', goPrevious)
+        next.removeEventListener('click', goNext)
+        window.removeEventListener('resize', resize)
+      }
     },
     setCarousel(carouselName){
       carouselName = '#' + carouselName;
@@ -1279,6 +1253,10 @@ export default {
   },
   mounted() {
     this.siteUrl = process.env.apiUrl;
+    this.memberCarouselsMounted = true
+    this.refreshMemberCarousel('team')
+    this.refreshMemberCarousel('supervis')
+    this.refreshMemberCarousel('supervis-children')
     this.getYoutubeVideos();
     this.getInstagram();
     //this.getNews();
@@ -1320,21 +1298,16 @@ export default {
       }
       catch { }
       
-      console.log(this.$refs);
-      console.log(this.$parent.$parent.$refs.headerMain.$refs)
-      console.log(this.$parent.$parent.$refs.headerMain.$refs.about)
-      console.log('after mounted');
-      if (this.members.length) this.setMemberCarousel('team');
-      if (this.supervis.length) this.setMemberCarousel('supervis');
-      if (this.childrenSupervis.length) {
-        this.setMemberCarousel('supervis-children');
-      }
       if (this.projectTypes.length) this.setCarousel('projects');
       if (this.partners.length) this.setPartnersCarousel();
 
  
 
     });
+  },
+  beforeDestroy() {
+    this.memberCarouselsMounted = false
+    Object.values(this.memberCarouselCleanups).forEach(cleanup => cleanup())
   },
   components: { YouTubeEmbed }
 }
@@ -1569,14 +1542,18 @@ export default {
           margin: 32px auto 0px;
           min-height: 200px;
           .carousel-inner{
+            flex: 1 1 0;
+            min-width: 0;
             overflow: hidden;
             .track{
-              display: inline-flex;
+              display: flex;
+              width: 100%;
               transition: transform .6s;
 
               .card-container{
                 flex-shrink: 0;
                 box-sizing: border-box;
+                width: 33.333%;
                 padding: 0 60px;
 
                 .card{
@@ -1596,6 +1573,7 @@ export default {
                     cursor: pointer;
                     position: relative;
                     width:fit-content;
+                    max-width: 100%;
                     margin: 0 auto;
 
                     .circle-container{
@@ -2660,6 +2638,12 @@ export default {
         margin-bottom: 20px;
       }
     }
+  }
+}
+
+@media screen and (max-width: 1099px) {
+  #homePage .teams .carousel-container .carousel-inner .track .card-container {
+    width: 50%;
   }
 }
 
