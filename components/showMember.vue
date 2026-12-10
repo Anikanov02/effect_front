@@ -9,7 +9,7 @@
             <rect x="14.0254" y="34.709" width="29.25" height="4.61842" rx="2.30921" transform="rotate(-45 14.0254 34.709)" fill="white"/>
           </svg>
         </button>
-        <img :src="member.image.data ? pageUrl + member.image.data.attributes.url : null" alt="">
+        <img v-if="member.image && member.image.data" :src="pageUrl + member.image.data.attributes.url" alt="">
         <p class="title">
           {{member.name}}
         </p>

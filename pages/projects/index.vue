@@ -23,13 +23,13 @@
       </div>
       <p>{{ currentDesc }}</p>
     </div> -->
-    <div v-if="projects.length > 0" class="projs container-projects">
+    <div v-if="projects.length > 0 && currentProj && currentProj.attributes" class="projs container-projects">
       <div class="left">
         <div class="all-projects">
           <template v-for="(proj, index) in projects">
             <button :class="{active: currentProj.id !== undefined && proj.id == currentProj.id}" @click.prevent="SetProject(proj, proj.attributes.link)" class="project" :key="proj.id" v-if="index < paginations.currentPage * paginations.inPage && index >= paginations.prewPage * paginations.inPage">
               <div class="left">
-                <img :src="proj.attributes.img !== null ? siteUrl + proj.attributes.img.data.attributes.url : null" alt="">
+                <img :src="proj.attributes.img && proj.attributes.img.data ? siteUrl + proj.attributes.img.data.attributes.url : null" alt="">
               </div>
               <div class="right">
                 <div class="info">
@@ -61,13 +61,13 @@
                 {{GetMinDate(currentProj.attributes.date)}}
               </p>
             </div>
-            <img :src="currentProj.attributes.img !== null ? siteUrl + currentProj.attributes.img.data.attributes.url : null" alt="">
+            <img :src="currentProj.attributes.img && currentProj.attributes.img.data ? siteUrl + currentProj.attributes.img.data.attributes.url : null" alt="">
           </div>
           <div class="informations">
             <p class="title">
               {{currentProj.attributes.title}}
             </p>
-            <div class="desc" v-html="$md.render(currentProj.attributes.desc)"></div>
+            <div class="desc" v-html="$md.render(currentProj.attributes.desc || '')"></div>
           </div>
           <div class="address">
             <p>
@@ -81,7 +81,7 @@
         </div>
       </div>
     </div>
-    <div v-if="projects.length > 0" class="paginations container-projects">
+    <div v-if="projects.length > 0 && currentProj && currentProj.attributes" class="paginations container-projects">
       <button class="prew-page" @click.prevent="GotoPage(paginations.currentPage-1)">
         <span class="prew-arrow2"></span>
       </button>
@@ -221,7 +221,7 @@ export default {
         {
           hid: 'og:image',
           property: 'og:image',
-          content: this.siteUrl + this.seo.img.data.attributes.url
+          content: this.seo.img && this.seo.img.data ? this.siteUrl + this.seo.img.data.attributes.url : ''
         },
         ...i18nSeo.meta
       ],
@@ -237,9 +237,11 @@ export default {
       }
     },
     GetMinDate(date) {
+      if (!date) return ''
       return date.split('-')[2] + '.' + date.split('-')[1]
     },
     GetDayDate(date) {
+      if (!date) return ''
       let day = new Date(date).getDay()
       let days_uk = [
         'неділя',
@@ -306,9 +308,11 @@ export default {
       })
       .then(data =>{
         this.projectTypes = data.data.data;
-        this.currentType = this.projectTypes[0].attributes.type
-        this.currentTypeName = this.projectTypes[0].attributes.name
-        this.currentDesc = this.projectTypes[0].attributes.desc
+        if (this.projectTypes.length) {
+          this.currentType = this.projectTypes[0].attributes.type
+          this.currentTypeName = this.projectTypes[0].attributes.name
+          this.currentDesc = this.projectTypes[0].attributes.desc
+        }
       })
     },
     async getProjects(type) {
@@ -320,6 +324,7 @@ export default {
       .then(data => {
         let i = 1
         this.projects = data.data.data
+        this.currentProj = this.projects[0] || {}
         console.log("got " + this.projects.length + " projects")
         if (document.documentElement.offsetWidth > 1100) {
           if (this.$route.query.to) {
@@ -355,7 +360,7 @@ export default {
     if(this.$route.query.type != null){
       this.currentType = this.$route.query.type;
     }
-    this.getProjects(this.currentType)
+    if (this.currentType) this.getProjects(this.currentType)
   }
 }
 </script>

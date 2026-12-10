@@ -25,5 +25,5 @@ export const actions = {
 }
 
 export const getters = {
-  partners: state => state.data && state.data.data ? state.data.data : {}
+  partners: state => Array.isArray(state.data && state.data.data) ? state.data.data : []
 }

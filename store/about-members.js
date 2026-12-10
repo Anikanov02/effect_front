@@ -25,5 +25,5 @@ export const actions = {
 }
 
 export const getters = {
-  members: state => state.data && state.data.data.attributes.about.members ? state.data.data.attributes.about.members : []
+  members: state => state.data && state.data?.data?.attributes?.about?.members ? state.data?.data?.attributes?.about?.members : []
 }

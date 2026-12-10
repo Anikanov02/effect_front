@@ -25,6 +25,6 @@ export const actions = {
 }
 
 export const getters = {
-  docs: state => state.data && state.data.data.attributes.documents ? state.data.data.attributes.documents : {},
-  seo: state => state.data && state.data.data.attributes.seo ? state.data.data.attributes.seo : {}
+  docs: state => state.data && state.data?.data?.attributes?.documents ? state.data?.data?.attributes?.documents : [],
+  seo: state => state.data && state.data?.data?.attributes?.seo ? state.data?.data?.attributes?.seo : {}
 }

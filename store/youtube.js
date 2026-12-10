@@ -12,7 +12,7 @@ export const state = () => ({
     async fetch({getters, commit}) {
       if(!getters.data) {
         await this.$axios
-        .get(`${process.env.apiUrl}/api/homa-page?populate=youtube`, {
+        .get(`${process.env.apiUrl}/api/homa-page?populate=youtube&locale=${this.$i18n.locale}`, {
           headers: {
             Authorization: `Bearer ${process.env.tokken}`
           }
@@ -25,6 +25,6 @@ export const state = () => ({
   }
   
   export const getters = {
-    youtube: state => state.data && state.data.data.attributes.youtube ? state.data.data.attributes.youtube.mainVideoId : {}
+    youtube: state => state.data && state.data?.data?.attributes?.youtube ? state.data?.data?.attributes?.youtube?.mainVideoId : ''
   }
   

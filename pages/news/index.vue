@@ -25,7 +25,7 @@
                 <p>{{ GetNewsType(element.attributes.type) }}</p>
               </div>
               <img @click.prevent="GotoNewsPiece(element.id)"
-                :src="element.attributes.previewPicture.data !== null ? siteUrl + element.attributes.previewPicture.data.attributes.url : null" />
+                :src="element.attributes.previewPicture && element.attributes.previewPicture.data ? siteUrl + element.attributes.previewPicture.data.attributes.url : null" />
               <div class="desc">
                 <p class="title-main">{{element.attributes.main_title}}</p>
                 <p class="title-remain">{{ element.attributes.title_remain }}</p>
@@ -51,7 +51,7 @@
                   <p>{{ GetNewsType(element.attributes.type) }}</p>
                 </div>
                 <img @click.prevent="GotoNewsPiece(element.id)"
-                  :src="element.attributes.previewPicture.data !== null ? siteUrl + element.attributes.previewPicture.data.attributes.url : null" />
+                  :src="element.attributes.previewPicture && element.attributes.previewPicture.data ? siteUrl + element.attributes.previewPicture.data.attributes.url : null" />
                 <div class="desc">
                   <p class="title-main">{{element.attributes.main_title}}</p>
                   <p class="title-remain">{{ element.attributes.title_remain }}</p>
@@ -149,7 +149,7 @@
           {
             hid: 'og:image',
             property: 'og:image',
-            content: this.siteUrl + this.seo.img.data.attributes.url
+            content: this.seo.img && this.seo.img.data ? this.siteUrl + this.seo.img.data.attributes.url : ''
           },
           ...i18nSeo.meta
         ],
@@ -174,12 +174,12 @@
           this.news = data.data.data;
           this.news.forEach((element) => {
             var main_title = element.attributes.title;
-            if (main_title !== null) {
+            if (main_title) {
               var words = main_title.split(" ");
               element.attributes.main_title = words.shift();
               element.attributes.title_remain = words.join(' ');
             }
-            var text = element.attributes.paragraph[0].text;
+            var text = element.attributes.paragraph?.[0]?.text || '';
             if (text !== null) {
               element.attributes.shortParagraph = text.slice(0, 70) + " ...";
             }

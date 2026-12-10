@@ -9,7 +9,7 @@
             <rect x="14.0254" y="34.709" width="29.25" height="4.61842" rx="2.30921" transform="rotate(-45 14.0254 34.709)" fill="white"/>
           </svg>
         </button>
-        <img :src="parner.img ? pageUrl + parner.img.data.attributes.url : null" alt="">
+        <img :src="parner.img && parner.img.data ? pageUrl + parner.img.data.attributes.url : null" alt="">
         <p class="title">
           {{parner.name}}
         </p>

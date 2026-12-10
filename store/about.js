@@ -25,6 +25,6 @@ export const actions = {
 }
 
 export const getters = {
-  about: state => state.data && state.data.data.attributes.about.aboutBlock ? state.data.data.attributes.about.aboutBlock : {},
-  instagram: state => state.data && state.data.data.attributes.instagram ? state.data.data.attributes.instagram : {}
+  about: state => state.data && state.data?.data?.attributes?.about?.aboutBlock ? state.data?.data?.attributes?.about?.aboutBlock : [],
+  instagram: state => state.data && state.data?.data?.attributes?.instagram ? state.data?.data?.attributes?.instagram : {}
 }

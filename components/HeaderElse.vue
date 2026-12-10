@@ -13,7 +13,7 @@
     </button>
     <ul class="menu">
 
-      <li class="btn-menu">
+      <li v-if="hasAboutMenu" class="btn-menu">
         <button @click.prevent="" class="menu-btn" ref="about">
           <span>{{ $t('header.about') }}
             <svg xmlns="http://www.w3.org/2000/svg" width="12" height="10" viewBox="0 0 12 9" fill="none">
@@ -23,14 +23,14 @@
         </button>
         <div class="submenu">
 
-          <nuxt-link :to="{ path: localePath('/'), hash: `#about` }" class="nuxt-link">{{ $t('header.about_submenu.about_org') }}</nuxt-link>
-          <nuxt-link :to="{ path: localePath('/'), hash: `#about` }" class="nuxt-link">{{ $t('header.about_submenu.team') }}</nuxt-link>
-          <nuxt-link :to="{ path: localePath('/'), hash: `#about` }" class="nuxt-link">{{ $t('header.about_submenu.overwatch') }}</nuxt-link>
-          <nuxt-link :to="{ path: localePath('/'), hash: `#about` }" class="nuxt-link">{{ $t('header.about_submenu.children_overwatch') }}</nuxt-link>
+          <nuxt-link v-if="hasAbout" :to="{ path: localePath('/'), hash: '#about' }" class="nuxt-link">{{ $t('header.about_submenu.about_org') }}</nuxt-link>
+          <nuxt-link v-if="hasTeam" :to="{ path: localePath('/'), hash: '#team' }" class="nuxt-link">{{ $t('header.about_submenu.team') }}</nuxt-link>
+          <nuxt-link v-if="hasSupervis" :to="{ path: localePath('/'), hash: '#supervis' }" class="nuxt-link">{{ $t('header.about_submenu.overwatch') }}</nuxt-link>
+          <nuxt-link v-if="hasChildrenSupervis" :to="{ path: localePath('/'), hash: '#supervis-children' }" class="nuxt-link">{{ $t('header.about_submenu.children_overwatch') }}</nuxt-link>
         </div>
       </li>
 
-      <template v-for="(m, index) in menu">
+      <template v-for="(m, index) in visibleMenu">
         <li class="btn-menu" :key="index">
           <nuxt-link :to="{ path: localePath('/'), hash: `#${m.to}` }"  class="menu-btn" active-class="active" :class="{disabled: m.disabled == true}" v-if="m.toMain && m.to !== $route.path.split('/')[1]">
             {{$t(`${m.name}`)}}
@@ -70,7 +70,7 @@
         </div>
         <div class="bg"></div>
         <ul class="menu">
-          <li id="hamsubmenuOpener" class="btn-menu">
+          <li v-if="hasAboutMenu" id="hamsubmenuOpener" class="btn-menu">
             <button  @click.prevent="openSubmenu()" class="menu-btn" ref="about">
               <span>{{ $t('header.about') }}
                 <svg xmlns="http://www.w3.org/2000/svg" width="12" height="10" viewBox="0 0 12 9" fill="none">
@@ -79,7 +79,7 @@
               </span>
             </button>          
           </li>
-          <li id="hamsubmenuCloser" class="btn-menu" style="display: none;">
+          <li v-if="hasAboutMenu" id="hamsubmenuCloser" class="btn-menu" style="display: none;">
             <button @click.prevent="openSubmenu()" class="menu-btn" ref="about">
               <span>{{ $t('header.about') }}
                 <svg xmlns="http://www.w3.org/2000/svg" width="12" height="9" viewBox="0 0 12 9" fill="none">
@@ -90,23 +90,23 @@
           </li>
           
 
-          <ul class="hamsubmenu">
-            <li class="btn-menu">
+          <ul v-if="hasAboutMenu" class="hamsubmenu">
+            <li v-if="hasAbout" class="btn-menu">
               <nuxt-link :to="{ path: localePath('/'), hash: `#about` }" class="menu-btn">{{ $t('header.about_submenu.about_org') }}</nuxt-link>
             </li>
-            <li class="btn-menu">
-              <nuxt-link :to="{ path: localePath('/'), hash: `#about` }" class="menu-btn">{{ $t('header.about_submenu.team') }}</nuxt-link>
+            <li v-if="hasTeam" class="btn-menu">
+              <nuxt-link :to="{ path: localePath('/'), hash: '#team' }" class="menu-btn">{{ $t('header.about_submenu.team') }}</nuxt-link>
             </li>
-            <li class="btn-menu">
-              <nuxt-link :to="{ path: localePath('/'), hash: `#about` }" class="menu-btn">{{ $t('header.about_submenu.overwatch') }}</nuxt-link>
+            <li v-if="hasSupervis" class="btn-menu">
+              <nuxt-link :to="{ path: localePath('/'), hash: '#supervis' }" class="menu-btn">{{ $t('header.about_submenu.overwatch') }}</nuxt-link>
             </li>
-            <li class="btn-menu">
-              <nuxt-link :to="{ path: localePath('/'), hash: `#about` }" class="menu-btn">{{ $t('header.about_submenu.children_overwatch') }}</nuxt-link>
+            <li v-if="hasChildrenSupervis" class="btn-menu">
+              <nuxt-link :to="{ path: localePath('/'), hash: '#supervis-children' }" class="menu-btn">{{ $t('header.about_submenu.children_overwatch') }}</nuxt-link>
             </li>
 
           </ul>
 
-          <template v-for="(m, index) in menu">
+          <template v-for="(m, index) in visibleMenu">
             <li class="btn-menu" :key="index">
               <nuxt-link :to="{ path: localePath('/'), hash: `#${m.to}` }"  class="menu-btn" active-class="active" :class="{disabled: m.disabled == true}" v-if="m.toMain && m.to !== $route.path.split('/')[1]">
                 {{$t(`${m.name}`)}}
@@ -141,9 +141,31 @@
 
 <script>
 export default {
+  computed: {
+    hasAboutMenu() {
+      return this.hasAbout || this.hasTeam || this.hasSupervis || this.hasChildrenSupervis
+    },
+    visibleMenu() {
+      return this.menu.filter(item =>
+        (item.to !== 'news' || this.hasNews) && (item.to !== 'projects' || this.hasPrograms) &&
+        (item.to !== 'partners' || this.hasPartners) && (item.to !== 'documentations' || this.hasDocuments) &&
+        (item.to !== 'footer' || this.hasContacts)
+      )
+    }
+  },
   data() {
     return {
       burgerOn: false,
+      hasNews: false,
+      hasPrograms: false,
+      hasPartners: false,
+      hasDocuments: false,
+      hasContacts: false,
+      hasAbout: false,
+      hasTeam: false,
+      hasSupervis: false,
+      hasChildrenSupervis: false,
+      availabilityRequest: 0,
       menu: [ 
         {
           name: 'header.projects',
@@ -184,6 +206,62 @@ export default {
     }
   },
   methods: {
+    async loadAvailability(locale) {
+      const request = ++this.availabilityRequest
+      this.hasNews = false
+      this.hasPrograms = false
+      this.hasPartners = false
+      this.hasDocuments = false
+      this.hasContacts = false
+      this.hasAbout = false
+      this.hasTeam = false
+      this.hasSupervis = false
+      this.hasChildrenSupervis = false
+      const options = {
+        params: { locale, 'pagination[pageSize]': 1 },
+        headers: { Authorization: `Bearer ${process.env.tokken}` }
+      }
+      const hasItems = endpoint => this.$axios.get(`${process.env.apiUrl}/api/${endpoint}`, options)
+        .then(response => Array.isArray(response.data.data) && response.data.data.length > 0)
+        .catch(() => false)
+      const hasDocumentsRequest = this.$axios.get(`${process.env.apiUrl}/api/dokumentacziya`, {
+        params: { locale, 'populate[documents][populate]': '*' },
+        headers: options.headers
+      }).then(response => {
+        const documents = response.data.data?.attributes?.documents
+        return Array.isArray(documents) && documents.some(doc => doc.doc && doc.doc.data)
+      }).catch(() => false)
+      const hasAboutRequest = this.$axios.get(`${process.env.apiUrl}/api/homa-page`, {
+        params: { locale, 'populate[about][populate]': 'aboutBlock' },
+        headers: options.headers
+      }).then(response => {
+        const blocks = response.data.data?.attributes?.about?.aboutBlock
+        return Array.isArray(blocks) && blocks.length > 0
+      }).catch(() => false)
+      const hasContactsRequest = this.$axios.get(`${process.env.apiUrl}/api/default`, {
+        params: { locale, 'populate[contacts][populate]': '*' },
+        headers: options.headers
+      }).then(response => {
+        const contacts = response.data.data?.attributes?.contacts
+        return Boolean(contacts && (contacts.email || contacts.address ||
+          (contacts.phones && contacts.phones.length) || (contacts.socs && contacts.socs.length)))
+      }).catch(() => false)
+      const [hasNews, hasPrograms, hasPartners, hasDocuments, hasAbout, hasTeam, hasSupervis, hasChildrenSupervis, hasContacts] = await Promise.all([
+        hasItems('news'), hasItems('project-types'), hasItems('partneris'), hasDocumentsRequest,
+        hasAboutRequest, hasItems('founders'), hasItems('naglyadova-radas'), hasItems('dityacha-naglyadova-radas'), hasContactsRequest
+      ])
+      if (request === this.availabilityRequest) {
+        this.hasNews = hasNews
+        this.hasPrograms = hasPrograms
+        this.hasPartners = hasPartners
+        this.hasDocuments = hasDocuments
+        this.hasAbout = hasAbout
+        this.hasTeam = hasTeam
+        this.hasSupervis = hasSupervis
+        this.hasChildrenSupervis = hasChildrenSupervis
+        this.hasContacts = hasContacts
+      }
+    },
     openBurg() {
       document.documentElement.style.overflow = 'hidden'
       this.burgerOn = true
@@ -250,10 +328,11 @@ export default {
       }
     }
   },
-  mounted() {
-    console.log(this.$route.path.split('/')[1])
-  },
   watch: {
+    '$i18n.locale': {
+      immediate: true,
+      handler(locale) { this.loadAvailability(locale) }
+    },
     $route(to, from) {
       this.closeBurg()
     }

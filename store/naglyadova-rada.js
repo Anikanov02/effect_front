@@ -25,6 +25,6 @@ export const state = () => ({
   }
   
   export const getters = {
-    team: state => state.data && state.data.data ? state.data.data : {}
+    team: state => Array.isArray(state.data && state.data.data) ? state.data.data : []
   }
   

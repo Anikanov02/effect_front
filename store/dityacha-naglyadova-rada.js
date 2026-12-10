@@ -1,13 +1,13 @@
 export const state = () => ({
     data: null,
   })
-  
+
   export const mutations = {
     setData(state, data) {
       state.data = data
     }
   }
-  
+
   export const actions = {
     async fetch({getters, commit}) {
       if(!getters.data) {
@@ -23,8 +23,8 @@ export const state = () => ({
       }
     }
   }
-  
+
   export const getters = {
-    team: state => state.data && state.data.data ? state.data.data : {}
+    team: state => state.data && Array.isArray(state.data.data) ? state.data.data : []
   }
-  
+

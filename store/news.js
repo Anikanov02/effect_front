@@ -20,7 +20,7 @@ export const actions = {
         let news = data.data.data
         news.forEach((element) => {
           var main_title = element.attributes.title;
-          if (main_title !== null) {
+          if (main_title) {
             var words = main_title.split(" ");
             element.attributes.main_title = words.shift();
             element.attributes.title_remain = words.join(' ');
@@ -31,7 +31,7 @@ export const actions = {
             }
           })
           .then(data => {
-            element.attributes.text = data.data.data.attributes.paragraph[0].text;
+            element.attributes.text = data.data.data?.attributes?.paragraph?.[0]?.text || '';
           })
           
         })
@@ -42,5 +42,5 @@ export const actions = {
 }
 
 export const getters = {
-  news: state => state.data ? state.data.data.data : []
+  news: state => state.data?.data?.data || []
 }

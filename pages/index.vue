@@ -3,12 +3,12 @@
     <showPartner ref="showPartner" />
     <showMember ref="showMember" />
     
-    <div class="main-gallery">
+    <div v-if="gallery.length" class="main-gallery">
       <figure>
         <template v-for="(gal, index) in gallery">
           <div @mouseenter="onMous($event)" class="blocks-img" :class="`gallery${index}`" :key="gal.id" ref="gallery">
             <button @touchend.prevent="onMousClick($event, index)" class="btn-gal">
-              <template v-for="img in gal.images.data">
+              <template v-for="img in (gal.images && gal.images.data) || []">
                 <img :src="siteUrl + img.attributes.url" alt="" :key="img.id">
               </template>
             </button>
@@ -21,18 +21,18 @@
       <template v-for="(aboutBlock, index) in about">
         <div class="about  container-main">
           <div class="left">
-            <img :src="siteUrl + aboutBlock.Img.data.attributes.url" alt="">
+            <img v-if="aboutBlock.Img && aboutBlock.Img.data" :src="siteUrl + aboutBlock.Img.data.attributes.url" alt="">
           </div>
           <div class="right">
             <p class="title">
               {{ aboutBlock.Title }}
             </p>
-            <p class="desc" v-html="$md.render(aboutBlock.Desc)"></p>
+            <p class="desc" v-html="$md.render(aboutBlock.Desc || '')"></p>
           </div>
         </div>
       </template>
 
-      <div id="team" class="teams">
+      <div v-if="members.length" id="team" class="teams">
         <div class="teams-container container-main">
           <h2>{{ $t('header.about_submenu.team') }}</h2>
           <div class="carousel-container">
@@ -61,7 +61,7 @@
                           </div>
                         </div>
                         <div class="image-inner">
-                          <img :src="siteUrl + m.attributes.image.data.attributes.url" alt="">
+                          <img v-if="m.attributes.image && m.attributes.image.data" :src="siteUrl + m.attributes.image.data.attributes.url" alt="">
                         </div>
                         <div class="open-sign">
                           <span>+</span>
@@ -96,7 +96,7 @@
         
         </div>
       </div>
-      <div id="supervis" class="teams">
+      <div v-if="supervis.length" id="supervis" class="teams">
         <div class="teams-container  container-main">
           <h2>{{ $t('header.about_submenu.overwatch') }}</h2>
           <div class="carousel-container">
@@ -112,7 +112,7 @@
                     <div class="card">
                       <div class="image-container" @click.prevent="showMemberIn(s.attributes)">
                         <div class="image-inner">
-                          <img :src="siteUrl + s.attributes.image.data.attributes.url" alt="">
+                          <img v-if="s.attributes.image && s.attributes.image.data" :src="siteUrl + s.attributes.image.data.attributes.url" alt="">
                         </div>
                         <div class="open-sign">
                           <span>+</span>
@@ -147,7 +147,7 @@
         
         </div>
       </div>
-      <div id="supervis-children" class="teams">
+      <div v-if="childrenSupervis.length" id="supervis-children" class="teams">
         <div class="teams-container container-main">
           <h2>{{ $t('header.about_submenu.children_overwatch') }}</h2>
           <div class="carousel-container">
@@ -163,7 +163,7 @@
                     <div class="card">
                       <div class="image-container" @click.prevent="showMemberIn(m.attributes)">
                         <div class="image-inner">
-                          <img :src="siteUrl + m.attributes.image.data.attributes.url" alt="">
+                          <img v-if="m.attributes.image && m.attributes.image.data" :src="siteUrl + m.attributes.image.data.attributes.url" alt="">
                         </div>
                         <div class="open-sign">
                           <span>+</span>
@@ -200,7 +200,7 @@
       </div>
     </div>
 
-    <div id="projects" class="projects container-main margin-main" ref="projects">
+    <div v-if="projectTypes.length" id="projects" class="projects container-main margin-main" ref="projects">
       <h2>
         {{this.$t('home.projects.title')}}
       </h2>
@@ -216,7 +216,7 @@
             <div class="track" ref="card_track">
                 <div v-for="prType in projectTypes" class="card-container" @click.prevent="goToProjectType(prType.attributes.type)">
                   <div class="card" ref="card">
-                    <img class=".img" :src="siteUrl + prType.attributes.previewPicture.data.attributes.url"/>
+                    <img v-if="prType.attributes.previewPicture && prType.attributes.previewPicture.data" class=".img" :src="siteUrl + prType.attributes.previewPicture.data.attributes.url"/>
                     <span>{{prType.attributes.name}}</span>
                   </div>
                 </div>
@@ -237,7 +237,7 @@
       </div>
     </div>
 
-    <div id="news" class="news-all container-main margin-main" ref="news">
+    <div v-if="news.length" id="news" class="news-all container-main margin-main" ref="news">
       <h2>
         {{ this.$t('home.news.title') }}
       </h2>
@@ -248,7 +248,7 @@
               <p>{{ GetNewsType(element.attributes.type) }}</p>
             </div>
             <img @click.prevent="GotoNewsPiece(element.id)"
-              :src="element.attributes.previewPicture.data !== null ? siteUrl + element.attributes.previewPicture.data.attributes.url : null" />
+              :src="element.attributes.previewPicture && element.attributes.previewPicture.data ? siteUrl + element.attributes.previewPicture.data.attributes.url : null" />
             <div class="desc">
               <p class="title-main">{{element.attributes.main_title}}</p>
               <p class="title-remain">{{ element.attributes.title_remain }}</p>
@@ -273,7 +273,7 @@
         </div>  
     </div>
 
-    <div id="partners" class="partners container-main margin-main" ref="partners">
+    <div v-if="partners.length" id="partners" class="partners container-main margin-main" ref="partners">
       <h2>
         {{this.$t('home.partners.title')}}
       </h2>
@@ -289,7 +289,7 @@
               <div v-for="par in partners" class="card-container">
                 <div class="card">
                   <button @click.prevent="showParnerIn(par.attributes)" class="partner" :key="par.id">
-                  <img :src="siteUrl + par.attributes.img.data.attributes.url" alt="">
+                  <img v-if="par.attributes.img && par.attributes.img.data" :src="siteUrl + par.attributes.img.data.attributes.url" alt="">
                 </button>
                 </div>  
               </div>
@@ -305,19 +305,19 @@
       <!-- <div class="all-partners">
         <template v-for="par in partners">
           <button @click.prevent="showParnerIn(par.attributes)" class="partner" :key="par.id">
-            <img :src="siteUrl + par.attributes.img.data.attributes.url" alt="">
+            <img v-if="par.attributes.img && par.attributes.img.data" :src="siteUrl + par.attributes.img.data.attributes.url" alt="">
           </button>
         </template>
       </div> -->
     </div>
 
-    <div id="youtube" class="youtube container-main margin-main">
+    <div v-if="youtubeMainVideoId || youtubeVideos.length" id="youtube" class="youtube container-main margin-main">
       <h2>
         {{this.$t('home.youtube.title')}}
       </h2>
       <div class="videos">
         <div class="left">
-          <YouTubeEmbed id="static-video" :video-id="youtubeMainVideoId"></YouTubeEmbed>
+          <YouTubeEmbed v-if="youtubeMainVideoId" id="static-video" :video-id="youtubeMainVideoId"></YouTubeEmbed>
         </div>
         <div class="right">
           <template v-for="video in youtubeVideos">
@@ -335,10 +335,10 @@
           </template>
         </div>
       </div>
-      <p class="more-text">{{ this.$t('home.youtube.more') }}<a :href="socs[2].link"> {{ this.$t('home.youtube.our_channel') }}</a></p>
+      <p v-if="socs[2]" class="more-text">{{ this.$t('home.youtube.more') }}<a :href="socs[2].link"> {{ this.$t('home.youtube.our_channel') }}</a></p>
     </div>
 
-    <div id="documentations" class="documentations container-main margin-main" ref="documentations">
+    <div v-if="docs.length" id="documentations" class="documentations container-main margin-main" ref="documentations">
       <h2>
         {{this.$t('home.documentation.title')}}
       </h2>
@@ -371,7 +371,7 @@
       </div>
     </div>
 
-    <div id="instagram" class="instagram container-main margin-main">
+    <div v-if="instagram.length || instagram_quotes.quote_1 || instagram_quotes.quote_2 || instagram_quotes.quote_3" id="instagram" class="instagram container-main margin-main">
       <h2>
         {{this.$t('home.instagram.title')}}
       </h2>
@@ -424,7 +424,7 @@
           </div>
         </div>
 
-        <div id="link" class="panel quote" @click.prevent="redirectToAnotherPage(socs[1].link)"> <!--TODOredirect to instagram-->
+        <div v-if="socs[1]" id="link" class="panel quote" @click.prevent="redirectToAnotherPage(socs[1].link)"> <!--TODOredirect to instagram-->
           <div class="text_holder">
             <p class="inst_tag">@efectdytyny</p>
             <p class="subtext">{{this.$t('home.instagram.goto')}}</p>
@@ -452,7 +452,6 @@ export default {
       nextPage: 0,
       maxPage: 0,
       nextPage: 0,
-      docs: [],
       slideProjects: {
         initPoint: 0,
         startPoint: 0,
@@ -473,6 +472,7 @@ export default {
       store.dispatch('dityacha-naglyadova-rada/fetch'),
       store.dispatch('mainGallery/fetch'),
       store.dispatch('partners/fetch'),
+      store.dispatch('documents/fetch'),
       store.dispatch('homePage/fetch'),
       store.dispatch('rekviziti/fetch'),
       store.dispatch('projectTypes/fetch'),
@@ -480,6 +480,9 @@ export default {
     ])
   },
   computed: {
+    docs() {
+      return this.$store.getters['documents/docs'].filter(doc => doc.doc && doc.doc.data).slice(0, 3)
+    },
     ...mapGetters({
       about: 'about/about',
       instagram_quotes: 'about/instagram',
@@ -520,7 +523,7 @@ export default {
         {
           hid: 'og:image',
           property: 'og:image',
-          content: this.siteUrl + this.seo.img.data.attributes.url
+          content: this.seo.img && this.seo.img.data ? this.siteUrl + this.seo.img.data.attributes.url : ''
         },
         ...i18nSeo.meta
       ],
@@ -1111,7 +1114,7 @@ export default {
         this.lastScroll = top;
 
         for (let key in this.$refs) {
-          if (key == 'about') {
+          if (key == 'about' && this.$parent.$parent.$refs.headerMain.$refs.about) {
             if (window.pageYOffset >= this.$refs[key].offsetTop - 35 && window.pageYOffset <= this.$refs[key].offsetTop + this.$refs[key].offsetHeight) {
               this.$parent.$parent.$refs.headerMain.$refs.about.classList.add('active');
             }
@@ -1152,10 +1155,10 @@ export default {
             }
           }
         }
-        if (window.pageYOffset >= this.$parent.$parent.$refs.footer.$el.offsetTop - 35 && window.pageYOffset <= this.$parent.$parent.$refs.footer.$el.offsetTop + this.$parent.$parent.$refs.footer.$el.offsetHeight) {
+        if (this.$parent.$parent.$refs.headerMain.$refs.footer && window.pageYOffset >= this.$parent.$parent.$refs.footer.$el.offsetTop - 35 && window.pageYOffset <= this.$parent.$parent.$refs.footer.$el.offsetTop + this.$parent.$parent.$refs.footer.$el.offsetHeight) {
           this.$parent.$parent.$refs.headerMain.$refs.footer[0].classList.add('active');
         }
-        else if (window.pageYOffset < this.$parent.$parent.$refs.footer.$el.offsetTop - 35 || window.pageYOffset > this.$parent.$parent.$refs.footer.$el.offsetTop + this.$parent.$parent.$refs.footer.$el.offsetHeight) {
+        else if (this.$parent.$parent.$refs.headerMain.$refs.footer && (window.pageYOffset < this.$parent.$parent.$refs.footer.$el.offsetTop - 35 || window.pageYOffset > this.$parent.$parent.$refs.footer.$el.offsetTop + this.$parent.$parent.$refs.footer.$el.offsetHeight)) {
           this.$parent.$parent.$refs.headerMain.$refs.footer[0].classList.remove('active');
         }
         
@@ -1179,7 +1182,7 @@ export default {
         this.lastScroll = top;
         
         for (let key in this.$refs) {
-          if (key == 'about') {
+          if (key == 'about' && this.$parent.$parent.$refs.headerMain.$refs.about) {
             if (window.pageYOffset >= this.$refs[key].offsetTop - 18 && window.pageYOffset <= this.$refs[key].offsetTop + this.$refs[key].offsetHeight) {
               this.$parent.$parent.$refs.headerMain.$refs.about.classList.add('active');
             }
@@ -1220,10 +1223,10 @@ export default {
             }
           }
         }
-        if (window.pageYOffset >= this.$parent.$parent.$refs.footer.$el.offsetTop - 18 && window.pageYOffset <= this.$parent.$parent.$refs.footer.$el.offsetTop + this.$parent.$parent.$refs.footer.$el.offsetHeight) {
+        if (this.$parent.$parent.$refs.headerMain.$refs.footer && window.pageYOffset >= this.$parent.$parent.$refs.footer.$el.offsetTop - 18 && window.pageYOffset <= this.$parent.$parent.$refs.footer.$el.offsetTop + this.$parent.$parent.$refs.footer.$el.offsetHeight) {
           this.$parent.$parent.$refs.headerMain.$refs.footer[1].classList.add('active');
         }
-        else if (window.pageYOffset < this.$parent.$parent.$refs.footer.$el.offsetTop - 18 || window.pageYOffset > this.$parent.$parent.$refs.footer.$el.offsetTop + this.$parent.$parent.$refs.footer.$el.offsetHeight) {
+        else if (this.$parent.$parent.$refs.headerMain.$refs.footer && (window.pageYOffset < this.$parent.$parent.$refs.footer.$el.offsetTop - 18 || window.pageYOffset > this.$parent.$parent.$refs.footer.$el.offsetTop + this.$parent.$parent.$refs.footer.$el.offsetHeight)) {
           this.$parent.$parent.$refs.headerMain.$refs.footer[1].classList.remove('active');
         }
         
@@ -1259,20 +1262,6 @@ export default {
         this.youtubeVideos = data.data.data
       })
     },
-    async getDocumentations() {
-      await this.$axios.get(`${process.env.apiUrl}/api/dokumentacziya?populate[documents][populate]=*&pagination[pageSize]=*&populate[seo][populate]=*&locale=${this.$i18n.locale}`, {
-        headers: {
-          Authorization: `Bearer ${process.env.tokken}`
-        }
-      }).then(data => {
-        var documents = data.data.data.attributes.documents
-        if(documents.length > 0) {
-          for (let i = 0; i < 3; i++) {
-            this.docs.push(documents[i])
-          } 
-        }
-      })
-    },
     redirectToAnotherPage(url) {
       // Change the URL to the page you want to redirect to
       window.open(url, '_blank')
@@ -1293,7 +1282,6 @@ export default {
     this.getYoutubeVideos();
     this.getInstagram();
     //this.getNews();
-    this.getDocumentations();
     
     
     setTimeout(() => {
@@ -1336,11 +1324,13 @@ export default {
       console.log(this.$parent.$parent.$refs.headerMain.$refs)
       console.log(this.$parent.$parent.$refs.headerMain.$refs.about)
       console.log('after mounted');
-      this.setMemberCarousel('team');
-      this.setMemberCarousel('supervis');
-      this.setMemberCarousel('supervis-children');
-      this.setCarousel('projects');
-      this.setPartnersCarousel();
+      if (this.members.length) this.setMemberCarousel('team');
+      if (this.supervis.length) this.setMemberCarousel('supervis');
+      if (this.childrenSupervis.length) {
+        this.setMemberCarousel('supervis-children');
+      }
+      if (this.projectTypes.length) this.setCarousel('projects');
+      if (this.partners.length) this.setPartnersCarousel();
 
  
 

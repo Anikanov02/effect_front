@@ -56,7 +56,7 @@
             <p class="label">{{ mainEmail }}</p>
             <p class="label">{{ this.$t('footer.edrpou') }}: {{ code }}</p>
             <p class="label">{{ iban }}</p>
-            <p class="label">{{ this.$t('footer.tel') }}: {{phones[0].phone }}</p>
+            <p v-if="phones.length" class="label">{{ this.$t('footer.tel') }}: {{phones[0].phone }}</p>
           </div>
           
         </div>

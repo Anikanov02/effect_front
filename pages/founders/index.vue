@@ -10,7 +10,7 @@
           <template v-for="(m, index) in members">
             <div class="user" :key="m.attributes.id" v-if="index < paginations.currentPage * paginations.inPage && index >= paginations.prewPage * paginations.inPage">
               <div class="top">
-                <img :src="siteUrl + m.attributes.image.data.attributes.url" alt="">
+                <img v-if="m.attributes.image && m.attributes.image.data" :src="siteUrl + m.attributes.image.data.attributes.url" alt="">
               </div>
               <div class="bottom">
                 <p class="name">

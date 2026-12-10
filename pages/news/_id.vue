@@ -1,11 +1,11 @@
 <template>
   <div id="news-piece" class="container-main">
-    <div class="news-content">
+    <div v-if="news && news.attributes" class="news-content">
       <div class="top">
         <h2>{{ news.attributes.title }}</h2>
       </div>
       <img  class="main-image"
-                :src="news.attributes.previewPicture.data !== null ? siteUrl + news.attributes.previewPicture.data.attributes.url : null"
+                :src="news.attributes.previewPicture && news.attributes.previewPicture.data ? siteUrl + news.attributes.previewPicture.data.attributes.url : null"
                 alt="">
       <div class="meta">
         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="20" viewBox="0 0 18 20" fill="none">
@@ -19,7 +19,7 @@
         <template v-for="paragraph in news.attributes.paragraph">
           <div class="paragraph-container">
           <span>{{ paragraph.text }}</span>
-            <template v-for="media in paragraph.media.data">
+            <template v-for="media in (paragraph.media && paragraph.media.data) || []">
               <div class="image-holder">
                 <img :src="media.attributes.url !== '' ? siteUrl + media.attributes.url : null" />
               </div>
@@ -30,8 +30,8 @@
       <div v-if=" news.attributes.quote !== null" class="quote">
         <p class="quote-text">{{ news.attributes.quote }}</p>
       </div>
-      <img  v-if="news.attributes.endImage != null" class="main-image"
-                :src="news.attributes.endImage != null ? siteUrl + news.attributes.endImage.data.attributes.url : null"
+      <img  v-if="news.attributes.endImage && news.attributes.endImage.data" class="main-image"
+                :src="news.attributes.endImage && news.attributes.endImage.data ? siteUrl + news.attributes.endImage.data.attributes.url : null"
                 alt="">
                 <div class="more-news">
       </div>
@@ -43,7 +43,7 @@
             <p>{{ GetNewsType(element.attributes.type) }}</p>
           </div>
           <img @click.prevent="GotoNewsPiece(element.id)"
-            :src="element.attributes.previewPicture.data !== null ? siteUrl + element.attributes.previewPicture.data.attributes.url : null" />
+            :src="element.attributes.previewPicture && element.attributes.previewPicture.data ? siteUrl + element.attributes.previewPicture.data.attributes.url : null" />
           <div class="desc">
             <p class="title-main">{{element.attributes.main_title}}</p>
             <p class="title-remain">{{ element.attributes.title_remain }}</p>
@@ -73,98 +73,7 @@
     data() {
       return {
         siteUrl: "",
-        news: {
-          "attributes": {
-              "createdAt": "0",
-              "updatedAt": "0",
-              "title": "",
-              "type": "",
-              "date": "",
-              "quote": "",
-              "paragraph": [
-              ],
-              "previewPicture": {
-                  "data": {
-                      "id": 38,
-                      "attributes": {
-                          "name": "изображение_2023-10-30_220308779.png",
-                          "alternativeText": "изображение_2023-10-30_220308779.png",
-                          "caption": "изображение_2023-10-30_220308779.png",
-                          "width": 800,
-                          "height": 451,
-                          "formats": {
-                              "small": {
-                                  "ext": ".png",
-                                  "url": "/uploads/small_izobrazhenie_2023_10_30_220308779_ba7404e895.png",
-                                  "hash": "small_izobrazhenie_2023_10_30_220308779_ba7404e895",
-                                  "mime": "image/png",
-                                  "name": "small_изображение_2023-10-30_220308779.png",
-                                  "path": null,
-                                  "size": 413.05,
-                                  "width": 500,
-                                  "height": 282
-                              },
-                              "medium": {
-                                  "ext": ".png",
-                                  "url": "/uploads/medium_izobrazhenie_2023_10_30_220308779_ba7404e895.png",
-                                  "hash": "medium_izobrazhenie_2023_10_30_220308779_ba7404e895",
-                                  "mime": "image/png",
-                                  "name": "medium_изображение_2023-10-30_220308779.png",
-                                  "path": null,
-                                  "size": 926.12,
-                                  "width": 750,
-                                  "height": 423
-                              },
-                              "thumbnail": {
-                                  "ext": ".png",
-                                  "url": "/uploads/thumbnail_izobrazhenie_2023_10_30_220308779_ba7404e895.png",
-                                  "hash": "thumbnail_izobrazhenie_2023_10_30_220308779_ba7404e895",
-                                  "mime": "image/png",
-                                  "name": "thumbnail_изображение_2023-10-30_220308779.png",
-                                  "path": null,
-                                  "size": 99.26,
-                                  "width": 245,
-                                  "height": 138
-                              }
-                          },
-                          "hash": "izobrazhenie_2023_10_30_220308779_ba7404e895",
-                          "ext": ".png",
-                          "mime": "image/png",
-                          "size": 817.44,
-                          "url": "/uploads/izobrazhenie_2023_10_30_220308779_ba7404e895.png",
-                          "previewUrl": null,
-                          "provider": "local",
-                          "provider_metadata": null,
-                          "createdAt": "2023-10-30T20:03:10.760Z",
-                          "updatedAt": "2023-10-30T20:03:10.760Z"
-                      }
-                  }
-              },
-              "endImage": {
-                  "data": {
-                      "id": 28,
-                      "attributes": {
-                          "name": "Frame-3.png",
-                          "alternativeText": "Frame-3.png",
-                          "caption": "Frame-3.png",
-                          "width": 191,
-                          "height": 62,
-                          "formats": null,
-                          "hash": "Frame_3_b1cc832a6e",
-                          "ext": ".png",
-                          "mime": "image/png",
-                          "size": 2.88,
-                          "url": "/uploads/Frame_3_b1cc832a6e.png",
-                          "previewUrl": null,
-                          "provider": "local",
-                          "provider_metadata": null,
-                          "createdAt": "2021-12-15T13:26:33.607Z",
-                          "updatedAt": "2021-12-15T13:26:33.607Z"
-                      }
-                  }
-              }
-          }
-        },
+        news: null,
       };
     },
     async fetch({ store }) {
@@ -187,7 +96,10 @@
           }
         }).then(data => {
           this.news = data.data.data;
-          console.log(this.news)
+          if (!this.news) this.$nuxt.error({ statusCode: 404 })
+        }).catch(error => {
+          if (error.response && error.response.status === 404) this.$nuxt.error({ statusCode: 404 })
+          else throw error
         })
       },
       GetNewsType(t){

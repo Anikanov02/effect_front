@@ -26,6 +26,6 @@ export const actions = {
 }
   
   export const getters = {
-    requisites: state => state.data ? state.data.data.attributes : {iban: 'iban'}
+    requisites: state => state.data?.data?.attributes || {}
   }
   

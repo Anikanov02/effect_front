@@ -14,7 +14,7 @@
     <ul class="menu">
 
       <!-- * * TOP BUTTONS -->
-      <li class="btn-menu">
+      <li v-if="hasAboutMenu" class="btn-menu">
         <button @click.prevent="" class="menu-btn" ref="about">
           <span>{{ $t('header.about') }}
             <svg xmlns="http://www.w3.org/2000/svg" width="12" height="10" viewBox="0 0 12 9" fill="none">
@@ -24,13 +24,13 @@
         </button>
         <div class="submenu">
           <!-- Add your buttons here -->
-          <button @click.prevent="goTo('about')">{{ $t('header.about_submenu.about_org') }}</button>
-          <button @click.prevent="goTo('team')">{{ $t('header.about_submenu.team') }}</button>
-          <button @click.prevent="goTo('supervis')">{{ $t('header.about_submenu.overwatch') }}</button>
-          <button @click.prevent="goTo('supervis-children')">{{ $t('header.about_submenu.children_overwatch') }}</button>
+          <button v-if="hasAbout" @click.prevent="goTo('about')">{{ $t('header.about_submenu.about_org') }}</button>
+          <button v-if="hasTeam" @click.prevent="goTo('team')">{{ $t('header.about_submenu.team') }}</button>
+          <button v-if="hasSupervis" @click.prevent="goTo('supervis')">{{ $t('header.about_submenu.overwatch') }}</button>
+          <button v-if="hasChildrenSupervis" @click.prevent="goTo('supervis-children')">{{ $t('header.about_submenu.children_overwatch') }}</button>
         </div>
       </li>
-      <template v-for="(m, index) in menu">
+      <template v-for="(m, index) in visibleMenu">
         <li class="btn-menu" :key="index">
           <!-- <nuxt-link :to="{ path: localePath('/'), hash: `#${m.to}` }"  class="menu-btn" active-class="active" :class="{disabled: m.disabled == true}">
             {{m.name}}
@@ -66,7 +66,7 @@
         <div class="bg"></div>
 
         <ul class="menu">
-          <li id="hamsubmenuOpener" class="btn-menu">
+          <li v-if="hasAboutMenu" id="hamsubmenuOpener" class="btn-menu">
             <button  @click.prevent="openSubmenu()" class="menu-btn" ref="about">
               <span>{{ $t('header.about') }}
                 <svg xmlns="http://www.w3.org/2000/svg" width="12" height="10" viewBox="0 0 12 9" fill="none">
@@ -75,7 +75,7 @@
               </span>
             </button>          
           </li>
-          <li id="hamsubmenuCloser" class="btn-menu" style="display: none;">
+          <li v-if="hasAboutMenu" id="hamsubmenuCloser" class="btn-menu" style="display: none;">
             <button @click.prevent="openSubmenu()" class="menu-btn" ref="about">
               <span>{{ $t('header.about') }}
                 <svg xmlns="http://www.w3.org/2000/svg" width="12" height="9" viewBox="0 0 12 9" fill="none">
@@ -86,22 +86,22 @@
           </li>
           
 
-          <ul class="hamsubmenu">
-            <li class="btn-menu">
+          <ul v-if="hasAboutMenu" class="hamsubmenu">
+            <li v-if="hasAbout" class="btn-menu">
               <button class="menu-btn" @click.prevent="goTo('about')">{{ $t('header.about_submenu.about_org') }}</button>
             </li>
-            <li class="btn-menu">
-              <button class="menu-btn">{{ $t('header.about_submenu.team') }}</button>
+            <li v-if="hasTeam" class="btn-menu">
+              <button class="menu-btn" @click.prevent="goTo('team')">{{ $t('header.about_submenu.team') }}</button>
             </li>
-            <li class="btn-menu">
-              <button class="menu-btn">{{ $t('header.about_submenu.overwatch') }}</button>
+            <li v-if="hasSupervis" class="btn-menu">
+              <button class="menu-btn" @click.prevent="goTo('supervis')">{{ $t('header.about_submenu.overwatch') }}</button>
             </li>
-            <li class="btn-menu">
-              <button class="menu-btn">{{ $t('header.about_submenu.children_overwatch') }}</button>
+            <li v-if="hasChildrenSupervis" class="btn-menu">
+              <button class="menu-btn" @click.prevent="goTo('supervis-children')">{{ $t('header.about_submenu.children_overwatch') }}</button>
             </li>
 
           </ul>
-          <template v-for="(m, index) in menu">
+          <template v-for="(m, index) in visibleMenu">
             <li class="btn-menu" :key="index">
               <button :ref="m.ref" @click.prevent="goTo(m.to)" class="menu-btn" :class="{disabled: m.disabled == true}">
                 {{$t(`${m.name}`)}}
@@ -127,6 +127,32 @@
 
 <script>
 export default {
+  computed: {
+    hasAboutMenu() {
+      return this.hasAbout || this.hasTeam || this.hasSupervis || this.hasChildrenSupervis
+    },
+    visibleMenu() {
+      const news = this.$store.getters['news/news']
+      const programs = this.$store.getters['projectTypes/types']
+      const partners = this.$store.getters['partners/partners']
+      const documents = this.$store.getters['documents/docs']
+      const getters = this.$store.getters
+      const contacts = getters['default/phones'].length || getters['default/email'] ||
+        getters['default/address'] || getters['default/socs'].length
+      return this.menu.filter(item =>
+        (item.to !== 'news' || news.length) && (item.to !== 'projects' || programs.length) &&
+        (item.to !== 'partners' || partners.length) &&
+        (item.to !== 'documentations' || documents.some(doc => doc.doc && doc.doc.data)) &&
+        (item.to !== 'footer' || contacts)
+      )
+    },
+    hasAbout() { return this.$store.getters['about/about'].length > 0 },
+    hasTeam() { return this.$store.getters['founders/founders'].length > 0 },
+    hasSupervis() { return this.$store.getters['naglyadova-rada/team'].length > 0 },
+    hasChildrenSupervis() {
+      return this.$store.getters['dityacha-naglyadova-rada/team'].length > 0
+    }
+  },
   data() {
     return {
       hamsubmenuOn : false,
@@ -201,6 +227,10 @@ export default {
       });
     },
     goTo(link) {
+      if (link !== null && !document.getElementById(link)) {
+        this.closeBurg()
+        return
+      }
       if (link !== null) {
         if (document.documentElement.offsetWidth > 1100) {
           let a = document.getElementById(link).offsetTop - 35

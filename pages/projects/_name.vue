@@ -1,6 +1,6 @@
 <template>
   <div id="project-in" class="container-main">
-    <template>
+    <template v-if="p && p.attributes">
       <div class="project">
         <div class="top">
           <div class="date">
@@ -9,14 +9,14 @@
             </p>
           </div>
           <div class="img">
-            <img :src="siteUrl + p.attributes.img.data.attributes.url" alt="">
+            <img v-if="p.attributes.img && p.attributes.img.data" :src="siteUrl + p.attributes.img.data.attributes.url" alt="">
           </div>
         </div>
         <div class="informations">
           <p class="title">
             {{p.attributes.title}}
           </p>
-          <div class="desc" v-html="$md.render(p.attributes.desc)"></div>
+          <div class="desc" v-html="$md.render(p.attributes.desc || '')"></div>
         </div>
           <div class="address">
             <p>
@@ -52,65 +52,7 @@ export default {
   data() {
     return {
       siteUrl: '',
-      p: {
-        "id": 0,
-        "attributes": {
-          "createdAt": "2021-12-14T12:20:33.082Z",
-          "updatedAt": "2021-12-20T01:22:51.517Z",
-          "publishedAt": "2021-12-14T12:20:35.007Z",
-          "title": "Юні поети",
-          "desc": "Позитивний фактор занять дитячою йогою – відсутність змагань чи суперництва. Йога дає можливість дитині концентруватися на відчуттях у тілі, слідкувати за думками, помічати внутрішні стани, ставати спокійною. \n\\\nДитинство – період постійних змін, часто пов’язаних зі стресом. Та й дитинство сучасних дітей сильно відрізняється від дитинства їх батьків, наповненого активними іграми на свіжому повітрі. Постійно увімкнений телевізор, комп’ютер, безкорисна їжа похапцем і неправильний режим дня роблять дітей хворобливими, агресивними, капризними і замкнутими.\n\\\nНадалі це може посилитися проблемами підліткового періоду і, як наслідок, підлітковою депресією, коли дитина порівнює себе з «ідеальними» персонажами з журналів і кіно.",
-          "address": "м. Луцьк, Центральний парк",
-          "date": "2021-12-14",
-          "link": "yong-poet-2",
-          "img": {
-            "data": {
-              "id": 12,
-              "attributes": {
-                "name": "d526d9f86559eab9db8d7972be59d895.jpg",
-                "alternativeText": "d526d9f86559eab9db8d7972be59d895.jpg",
-                "caption": "d526d9f86559eab9db8d7972be59d895.jpg",
-                "width": 746,
-                "height": 498,
-                "formats": {
-                  "small": {
-                    "ext": ".jpg",
-                    "url": "/uploads/small_d526d9f86559eab9db8d7972be59d895_4df31c2b4f.jpg",
-                    "hash": "small_d526d9f86559eab9db8d7972be59d895_4df31c2b4f",
-                    "mime": "image/jpeg",
-                    "name": "small_d526d9f86559eab9db8d7972be59d895.jpg",
-                    "path": null,
-                    "size": 19.18,
-                    "width": 500,
-                    "height": 334
-                  },
-                  "thumbnail": {
-                    "ext": ".jpg",
-                    "url": "/uploads/thumbnail_d526d9f86559eab9db8d7972be59d895_4df31c2b4f.jpg",
-                    "hash": "thumbnail_d526d9f86559eab9db8d7972be59d895_4df31c2b4f",
-                    "mime": "image/jpeg",
-                    "name": "thumbnail_d526d9f86559eab9db8d7972be59d895.jpg",
-                    "path": null,
-                    "size": 6.46,
-                    "width": 234,
-                    "height": 156
-                  }
-                },
-                "hash": "d526d9f86559eab9db8d7972be59d895_4df31c2b4f",
-                "ext": ".jpg",
-                "mime": "image/jpeg",
-                "size": 34.04,
-                "url": "/uploads/d526d9f86559eab9db8d7972be59d895_4df31c2b4f.jpg",
-                "previewUrl": null,
-                "provider": "local",
-                "provider_metadata": null,
-                "createdAt": "2021-12-14T12:19:01.517Z",
-                "updatedAt": "2021-12-14T12:19:01.517Z"
-              }
-            }
-          }
-        }
-      },
+      p: null,
     }
   },
   async fetch({store}) {
@@ -120,6 +62,7 @@ export default {
   },
   head() {
     const i18nSeo = this.$nuxtI18nSeo()
+    const attributes = (this.p && this.p.attributes) || {}
     return {
       htmlAttrs: {
         site: 'Ефект дитини',
@@ -131,26 +74,27 @@ export default {
           hid: 'description',
           name: 'description',
           property: 'og:description',
-          content: "Ефект дитини - " + this.p.attributes.desc.split('.')[0] + '. ' + this.p.attributes.desc.split('.')[1]
+          content: attributes.desc || ''
         },
         {
           hid: 'title',
           name: 'title',
           property: 'og:title',
-          content: this.p.attributes.title
+          content: attributes.title || ''
         },
         {
           hid: 'og:image',
           property: 'og:image',
-          content: this.siteUrl + this.p.attributes.img.data.attributes.url
+          content: attributes.img && attributes.img.data ? this.siteUrl + attributes.img.data.attributes.url : ''
         },
         ...i18nSeo.meta
       ],
-      title: "Ефект дитини - " + this.p.attributes.title
+      title: attributes.title ? "Ефект дитини - " + attributes.title : "Ефект дитини"
     }
   },
   methods: {
     getDate(d) {
+      if (!d) return ''
       let day = d.split('-')[2]
       let month = d.split('-')[1]
       return day + '.' + month
@@ -158,19 +102,13 @@ export default {
   },
   async mounted() {
     this.siteUrl = process.env.apiUrl
-    let link = this.$route.fullPath.split('/')[2]
-    await this.$axios.get(`${process.env.apiUrl}/api/proektis?filters[link][$eq]=${link}&populate=*`, {
-      headers: {
-        Authorization: `Bearer ${process.env.tokken}`
-      }
+    const response = await this.$axios.get(`${process.env.apiUrl}/api/proektis`, {
+      params: { 'filters[link][$eq]': this.$route.params.name, populate: '*', locale: this.$i18n.locale },
+      headers: { Authorization: `Bearer ${process.env.tokken}` }
     })
-    .then(res => {
-      if (res.data.data.length > 0) {
-        this.p = res.data.data[0]
-        console.log(this.p)
-      }
-    })
-  } 
+    this.p = response.data.data[0] || null
+    if (!this.p) this.$nuxt.error({ statusCode: 404 })
+  }
 }
 </script>
 
