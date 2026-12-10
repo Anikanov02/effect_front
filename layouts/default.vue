@@ -1,8 +1,9 @@
 <template>
-  <div>
+  <div class="page-layout">
     <Header ref="headerMain" v-if="mainHeader && !elseHeader" />
     <HeaderElse ref="headerMain" v-if="!mainHeader && elseHeader" />
     <Nuxt />
+    <div class="page-layout-spacer" aria-hidden="true"></div>
     <Footer ref="footer" />
   </div>
 </template>
@@ -42,5 +43,13 @@ export default {
 </script>
 
 <style>
+.page-layout {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
 
+.page-layout-spacer {
+  flex: 1 0 auto;
+}
 </style>
