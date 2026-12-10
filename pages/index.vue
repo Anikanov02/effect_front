@@ -1321,6 +1321,7 @@ export default {
         max-height: 870px;
         display: flex;
         flex-direction: column-reverse;
+        overflow: hidden;
 
         .btn-gal {
           height: 100%;
@@ -2782,11 +2783,12 @@ export default {
   #homePage {
     .main-gallery {
       height: 100vh;
-      max-height: calc(100vh - 66px);
+      max-height: min(calc(100vh - 66px), 120vw, 870px);
 
       figure {
         .blocks-img {
           width: 50%;
+          max-height: none;
 
           .btn-gal{
             img{
