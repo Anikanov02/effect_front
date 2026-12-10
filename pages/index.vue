@@ -2063,6 +2063,7 @@ export default {
               
               img{
                 width: 100%;
+                height: 160px;
                 object-fit: contain;
                 z-index: 0;
 
