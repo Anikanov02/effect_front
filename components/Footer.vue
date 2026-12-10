@@ -61,7 +61,7 @@
           
         </div>
         <div class="left-bot">
-          <p class="site-rights">{{ this.$t('general.site_name') }}. <span class="rights-reserved">@ 2023. {{ this.$t('general.all_rights') }}.</span></p>
+          <p class="site-rights">{{ this.$t('general.site_name') }}. <span class="rights-reserved">@ {{ new Date().getFullYear() }}. {{ this.$t('general.all_rights') }}.</span></p>
         </div>
         <div class="right-bot">
           <nuxt-link to="/" class="btn-donate">
